@@ -1,106 +1,79 @@
 # Your first connection
 
-berryssh opens on a list of saved connections. Choose **New** and fill in the
-fields.
+berryssh opens on a list of saved connections. Choose **New**.
 
 ## The fields
 
 | Field | |
 | --- | --- |
-| **Name** | What the list shows. Optional — the host is used if you leave it empty. |
-| **Host** | Hostname or IP. When you use a bridge, this is the *bridge's* address, not the server's. |
-| **Port** | `22` normally; the bridge's HTTP port when you use one. |
+| **Name** | What the list shows. Optional. |
+| **Host** | Hostname or IP. With a bridge, the *bridge's* address. |
+| **Port** | `22` normally. |
 | **User** | The account to log in as. |
-| **Password** | Optional. See below. |
-| **Save password** | Off by default, and it means what it says. |
-| **Private key** | Paste an OpenSSH Ed25519 private key. |
-| **Terminal size** | `8x14` gives 60 columns, `6x11` and `6x9` give 80. |
-| **WebSocket path** | Empty for an ordinary connection. See [Reaching remote servers](Reaching-remote-servers). |
+| **Password** | Optional — see below. |
+| **Save password** | Stores it unencrypted. Off by default. |
+| **Private key** | Paste an OpenSSH Ed25519 key. |
+| **Terminal size** | `8x14` = 60 columns, `6x11` and `6x9` = 80. |
+| **WebSocket path** | Empty unless you use a [bridge](Reaching-remote-servers). |
 | **Bridge key** | Empty unless your bridge asks for one. |
-| **Bridge target** | Which machine behind the bridge. Open it and it asks the bridge for the list. |
+| **Bridge target** | Open it and it asks the bridge for the list. |
 
-Host and User use an input mode that does not capitalise the first letter,
-because they are almost never capitalised and correcting it every time was
-worse than the alternative.
+Leave **Save password** off and berryssh asks at connect time and does not keep
+it. The record store is private to the app but not encrypted, and a phone is a
+thing you can lose.
 
-## Passwords versus keys
+## Using a key
 
-A key is tried first when one is set, and the password is used as a fallback —
-a key the server has not been given is a failed attempt, not a reason to give
-up on a connection you can still make.
-
-**Save password** stores it unencrypted in the device's record store. That
-store is private to the application, but it is not encrypted and the phone is a
-thing you can lose. Leaving it off means being asked at connect time, which is
-one extra screen.
-
-When it is off and no key is set, berryssh asks for the password before
-connecting, and does not keep it.
-
-## Private keys
-
-Paste the contents of an `id_ed25519` file — the whole thing, `BEGIN OPENSSH
-PRIVATE KEY` line included. Line breaks may be lost in the paste; that is
-handled.
-
-**Only Ed25519, and only unencrypted.** RSA is not supported: it needs
-`BigInteger`, which CLDC 1.1 does not have. A passphrase-protected key is not
-supported either — the key derivation would need primitives this client has no
-other use for.
-
-Generate one on the server side and authorise it:
+**Ed25519 only, and unencrypted.** RSA needs `BigInteger`, which CLDC 1.1 does
+not have; passphrase-protected keys need primitives this client has no other
+use for.
 
 ```sh
 ssh-keygen -t ed25519 -N '' -f phone_key
 cat phone_key.pub >> ~/.ssh/authorized_keys
 ```
 
-Then paste `phone_key` into the field. The key is checked when you save, not
-when you connect, so a key that will not parse is rejected while you are still
-looking at it.
+Paste the whole of `phone_key` into the field, `BEGIN OPENSSH PRIVATE KEY` line
+included. Lost line breaks are fine. It is parsed when you save, so a bad key
+is rejected while you are still looking at it.
+
+A key is tried first and the password used as a fallback, so having both set is
+useful rather than redundant.
 
 ## The host key question
 
-The first time you reach a server, berryssh shows its fingerprint and asks. It
-is the same SHA-256 base64 form `ssh-keygen -lf` prints, so you can actually
-compare it:
+On first contact berryssh shows the server's fingerprint. Compare it before
+accepting:
 
 ```sh
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
-Compare before accepting. Accepting without comparing means a machine in the
-path on this first connection is trusted permanently — and every later
-connection to the *real* server then raises a mismatch, so the impostor is the
-one that looks legitimate.
+Same SHA-256 base64 form, so the two are directly comparable.
 
-**If the key ever changes, berryssh refuses and does not offer a way past.**
-That is deliberate. A mismatch is either an attack or an administrative change
-you know about, and in both cases the right move is to stop and find out. An
-"accept anyway" button would turn the one moment this check exists for into a
-button press.
-
-If the server was genuinely rebuilt, delete the saved connection and create it
+**If a stored key ever changes, berryssh refuses and offers no way past.** If
+you genuinely rebuilt the server, delete the saved connection and create it
 again.
+
+<details>
+<summary>Why there is no "accept anyway"</summary>
+
+A mismatch is either an attack or an administrative change you know about, and
+in both cases the right move is to stop and find out. A button would turn the
+one moment this check exists for into a button press.
+
+The same reasoning is why accepting on first contact matters: a machine in the
+path on *that* connection gets trusted permanently, and every later connection
+to the real server then raises a mismatch — so the impostor ends up looking
+like the legitimate one.
+</details>
 
 ## In the session
 
-The BlackBerry menu key gives you:
+Menu key gives you **Ctrl** (arms the next key — Ctrl then `c` sends `^C`),
+**Esc**, **Page up/down** for 500 lines of scrollback, **Keys** (shows the raw
+code of whatever you press — a diagnostic), **Full screen**, **Reconnect**,
+**Disconnect** and **Quit**.
 
-- **Ctrl** — arms the next key as a control character. Ctrl then `c` sends `^C`.
-- **Esc**
-- **Page up / Page down** — scrollback, 500 lines
-- **Keys** — shows the raw code of whatever you press. A diagnostic.
-- **Full screen** — toggles. It starts windowed on purpose: full screen takes
-  the menu with it, and a session you cannot leave is worse than one with a
-  title bar.
-- **Reconnect**, **Disconnect**, **Quit**
-
-## Terminal size
-
-The three sizes are bitmap font atlases, not scalable fonts. MIDP exposes only
-three system font sizes and the smallest gives a 21×13 terminal on this screen,
-which is not usable. `8x14` gives 60×25.
-
-The size is agreed with the server at connect time and renegotiated if the
-screen changes shape.
+It starts windowed on purpose: full screen takes the menu with it, and a
+session you cannot leave is worse than one with a title bar.
