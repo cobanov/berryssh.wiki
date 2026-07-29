@@ -1,44 +1,25 @@
 # berryssh
 
-An SSH client for BlackBerry OS 7.x. Plain MIDP 2.0 / CLDC 1.1, no RIM APIs,
-**no code signature needed**.
+An SSH client for BlackBerry OS 7.x. No RIM APIs, so **no code signature is
+needed** — which matters, because BlackBerry's signing authority no longer
+exists.
 
-It speaks `curve25519-sha256`, `ssh-ed25519` and `chacha20-poly1305` — what a
-current OpenSSH offers by default. Nothing on your server has to be weakened.
-
-## What do you want to do?
+Modern algorithms (`curve25519-sha256`, `ssh-ed25519`, `chacha20-poly1305`), so
+nothing on your server has to be weakened for it.
 
 | | |
 | --- | --- |
-| **Put it on a handset** | [Installing](Installing) |
-| **Connect to something** | [Your first connection](Your-first-connection) |
-| **Reach a server outside your network** | [Reaching remote servers](Reaching-remote-servers) |
-| **Something is broken** | [Troubleshooting](Troubleshooting) |
-| **Build it yourself** | [Building from source](Building-from-source) |
-| **Understand the design** | [How it works](How-it-works) |
+| [Installing](Installing) | Get it on a handset and connect |
+| [Remote servers](Remote-servers) | Reach machines outside your network |
+| [Troubleshooting](Troubleshooting) | When something fails silently |
+| [Building](Building) | Build it yourself |
+| [How it works](How-it-works) | The design |
 
-## In one minute
+**Quick version:** open `http://berryssh.cobanov.run/` in the handset's
+browser, tap install, add a connection. That is all of it on a local network.
 
-Open `http://berryssh.cobanov.run/` in the handset's browser, tap the install
-link, then add a connection with a host, a user, and a password or an Ed25519
-key. On a local network that is the whole thing.
-
-Servers *outside* your network need a small relay, because the handset cannot
-run a VPN and many networks have no raw TCP entrance.
-[That page](Reaching-remote-servers) is the longer one.
-
-## Status
-
-Working: key exchange, host key checking, password and Ed25519 key
-authentication, shell sessions, VT320 with scrollback, saved connections, SSH
-over a WebSocket. Verified against OpenSSH 9.2p1 — 228 offline vectors and 39
-against a real server.
-
-Open: the keyboard mapping
-([#11](https://github.com/cobanov/berryssh/issues/11)), which needs key codes
-measured on real hardware.
-
-Built for a Bold 9790, but nothing is specific to it except the font atlas
-sizes, which assume a 480×360 screen.
+Keyboard mapping is still open —
+[#11](https://github.com/cobanov/berryssh/issues/11) needs key codes measured
+on hardware.
 
 GPL-2.0-or-later · [Source](https://github.com/cobanov/berryssh)

@@ -1,65 +1,53 @@
 # Installing
 
-BlackBerry OS 7 installs over the air. You open a `.jad` in the handset's own
-browser and it fetches the `.jar` beside it. No cable, no desktop tool, no
-signing.
-
-## Install the published build
-
-On the handset's browser, over **plain HTTP**:
+Open this in the handset's own browser, over **plain HTTP**, and tap the
+install link:
 
 ```
 http://berryssh.cobanov.run/
 ```
 
-Tap the install link. Done.
+To host it yourself, use `python3 tools/ota_server.py out` — **not** a generic
+static server, which sends the wrong MIME type and makes the handset show the
+descriptor as text instead of installing it, with no error.
 
-## Host it yourself
+Any host you use must not redirect HTTP to HTTPS. The device cannot do modern
+TLS, so such a hostname is simply unreachable from it.
+
+## Connecting
+
+**New**, then fill in:
+
+| Field | |
+| --- | --- |
+| **Host**, **Port**, **User** | The server. |
+| **Password** | Leave **Save password** off and it asks at connect time instead of storing it unencrypted. |
+| **Private key** | Paste an OpenSSH Ed25519 key — the whole file. |
+| **Terminal size** | `8x14` = 60 columns, `6x11` and `6x9` = 80. |
+| The three bridge fields | Only for [remote servers](Remote-servers). |
+
+A key is tried first, the password used as a fallback, so setting both is
+useful.
 
 ```sh
-python3 tools/ota_server.py out
+ssh-keygen -t ed25519 -N '' -f phone_key
+cat phone_key.pub >> ~/.ssh/authorized_keys
 ```
 
-Open the printed URL on the handset, over Wi-Fi.
+**Ed25519 only, unencrypted only.** RSA needs `BigInteger`, which CLDC has not;
+passphrases need primitives this client has no other use for.
 
-**Use this script, not `python3 -m http.server`.** A generic static server
-sends the wrong MIME type and the handset then shows the descriptor as a page
-of text instead of installing it, with no error. The two that must be right:
+## Host keys
 
-```
-berryssh.jad   text/vnd.sun.j2me.app-descriptor
-berryssh.jar   application/java-archive
-```
+On first contact berryssh shows the fingerprint. Compare it against
+`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` before accepting — same
+format, directly comparable.
 
-## Two rules for any host
+If a stored key later changes, berryssh refuses and offers no way past. If you
+rebuilt the server, delete the saved connection and recreate it.
 
-**No HTTPS redirect.** The device cannot complete a modern TLS handshake, so a
-hostname that redirects HTTP to HTTPS is simply unreachable from it. On
-Cloudflare, turn off "Always Use HTTPS" for that hostname. A `.dev` domain
-cannot work at all — it is HSTS-preloaded.
+## In a session
 
-**Serve both files `no-store`.** The descriptor states the jar's exact byte
-length, and if a cache serves an old descriptor beside a new jar the install
-fails silently.
-
-## Upgrading
-
-The version in the descriptor must **increase**. Equal is refused as already
-installed, and the message does not mention versions.
-
-Saved connections survive upgrades — the stored format is versioned and older
-layouts are still read.
-
-<details>
-<summary>Why plain HTTP is not laziness</summary>
-
-An OS 7.1 browser offers TLS 1.0 at best and its trust store is from 2011. A
-current CDN refuses TLS 1.0 and 1.1 outright and presents a certificate chained
-to a root that did not exist when the handset shipped. Neither half can be
-worked around from the device.
-
-This applies only to *fetching the installer*. Once installed, berryssh does
-its own cryptography and never uses the browser's TLS.
-</details>
-
-Problems: [Troubleshooting](Troubleshooting).
+Menu key: **Ctrl** (arms the next key), **Esc**, **Page up/down** for 500 lines
+of scrollback, **Keys** (shows raw key codes — a diagnostic), **Full screen**,
+**Reconnect**, **Disconnect**, **Quit**.
