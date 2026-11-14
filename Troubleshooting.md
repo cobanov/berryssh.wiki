@@ -17,7 +17,9 @@ Most failures here produce no error message.
 | Symptom | Cause |
 | --- | --- |
 | "no transport reached host:port" | Nothing answered. Check Wi-Fi; a handset on mobile data cannot see your LAN |
-| "HOST KEY ... HAS CHANGED" | Server rebuilt, or interception. No way past by design — delete the connection and recreate it |
+| "HOST KEY ... HAS CHANGED" | Server rebuilt, or interception. Never offered as a question — if you rebuilt it, **Forget host key** in the connection list's menu |
+| "Authentication failed. The server accepts: ..." | The list is what the server would take. `publickey` alone means no password will work |
+| "There is already a connection called ..." | Names are unique, and an empty one becomes the host. Give it another |
 | A key that works from a laptop is refused | It is RSA, or has a passphrase, or is not in `authorized_keys` |
 | Connects, then a blank screen | Try a different **Terminal size** |
 
@@ -29,6 +31,7 @@ Most failures here produce no error message.
 | "the bridge refused the key" | Does not match `psk`; compared exactly, so a pasted space counts |
 | "no such target" | Not in `targets` — reopen **Bridge target** to refetch |
 | "Could not ask the bridge" | Unreachable |
+| "... is unreachable" | The bridge is fine; the machine behind it is off or refusing port 22 |
 | Drops after a minute idle | nginx `proxy_read_timeout` — set `86400s` |
 | Works on the LAN, not outside | The proxy is not passing the WebSocket upgrade |
 
@@ -41,7 +44,8 @@ curl -s -o /dev/null -w '%{http_code}\n' \
   -H 'Sec-WebSocket-Version: 13' http://ssh.example.com/
 ```
 
-`101` = alive. It then closes, which is correct — `curl` has no key.
+`101` = alive. It closes after twenty seconds, which is correct — `curl` has no
+key, and a connection that never authenticates is not kept.
 
 ## Keyboard
 

@@ -1,29 +1,28 @@
 # Building
 
-Needs Docker (or OrbStack) and a host JDK. No BlackBerry SDK.
+Needs Docker (or OrbStack) and nothing else: no JDK, no BlackBerry SDK.
 
 ```sh
 git clone https://github.com/cobanov/berryssh
 cd berryssh
 lib/fetch.sh          # API stubs and ProGuard, from Maven Central
 ./build.sh            # -> out/berryssh.jad + out/berryssh.jar
-spike2/run.sh         # 228 offline vectors
+spike2/run.sh         # 255 offline vectors
 ```
 
-Against a real server, each extra shell adding what a plain container cannot
-(a fast rekey, an authorised key, a bridge):
+Against a real server — a current OpenSSH built from stock Alpine, with what a
+plain one cannot give (a fast rekey, an authorised key, a login that asks for
+nothing, a bridge):
 
 ```sh
-docker start bbssh
-tools/rekey-server.sh
-tools/ws-test-bridge.sh
-spike2/against-server.sh
+tools/test-server.sh
+spike2/against-server.sh   # 48 more
 ```
 
 Absent servers print `SKIP` rather than passing quietly.
 
-Publishing — bump `VERSION` in `build.sh` first or the device refuses the
-install:
+Publishing — bump `SOFTWARE_VERSION` in `Transport.java` first, which is where
+`build.sh` reads the version, or the device refuses the install:
 
 ```sh
 ./build.sh && gh release create vX.Y.Z out/berryssh.jar out/berryssh.jad

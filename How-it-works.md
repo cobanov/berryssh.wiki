@@ -34,10 +34,11 @@ nothing: a WebSocket-backed pair substitutes with no change above it.
 ## Verification
 
 Compiling at `-source 1.3` against the CLDC bootclasspath proves it will *run*
-on the handset; executing on the host JVM proves it is *correct*. 228 offline
-vectors, plus 39 against a real server covering what vectors cannot — a
+on the handset; executing on a desktop JVM proves it is *correct*. 255 offline
+vectors, plus 48 against a real server covering what vectors cannot — a
 negotiated key exchange, a pty, a shell, a rekey, typing while output arrives,
-and a bridge refusing a wrong key.
+keys typed into a real tty, and a bridge refusing a wrong key. The terminal
+emulator is fuzzed: its input is the server's to choose.
 
 Everything runs under a Turkish default locale on purpose: `"I".toLowerCase()`
 is a dotless `ı` there, and protocol code that case-folds is broken in a way
